@@ -1,5 +1,8 @@
 """Аналіз комунальних показників засобами Python."""
 
+from collections.abc import Iterable
+from kzp_lab06.models import ReadingProtocol, ReadingSummary
+
 DEFAULT_THRESHOLD = 75.0
 
 
@@ -85,3 +88,25 @@ def summarize(
             result[label] = total_cost(selected)
 
     return result
+
+
+def summarize_readings(
+    readings: Iterable[ReadingProtocol],
+) -> ReadingSummary:
+    """Обчислює загальні витрати та витрати за лічильниками."""
+    count = 0
+    total = 0.0
+    costs: dict[str, float] = {}
+
+    for reading in readings:
+        cost = reading.cost()
+
+        count += 1
+        total += cost
+        costs[reading.meter] = costs.get(reading.meter, 0.0) + cost
+
+    return ReadingSummary(
+        count=count,
+        total_cost=total,
+        cost_by_meter=tuple(sorted(costs.items())),
+    )
