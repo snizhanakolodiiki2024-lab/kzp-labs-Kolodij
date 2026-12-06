@@ -22,3 +22,6 @@ reports/*.txt
 
 # Generated benchmark dataset
 reports/large-input.csv
+
+# Lab 7 generated benchmark data
+/reports/lab7-large-input.csv

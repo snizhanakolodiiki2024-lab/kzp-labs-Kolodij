@@ -2,12 +2,14 @@
 
 import csv
 import math
-from collections.abc import Iterator
+from collections.abc import Generator
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
 from .errors import DataError
 from .models import ElectricityReading, Reading, WaterReading
+from .resources import CsvSource
 
 REQUIRED_FIELDS = {"meter", "date", "value", "tariff"}
 
@@ -66,10 +68,10 @@ def parse_date(
 
 def _iter_validated_fields(
     path: Path,
-) -> Iterator[tuple[str, date, float, float]]:
+) -> Generator[tuple[str, date, float, float], None, None]:
     """Потоково читає та перевіряє поля CSV."""
     try:
-        with path.open("r", encoding="utf-8", newline="") as source:
+        with CsvSource(path) as source:
             reader = csv.DictReader(source, strict=True)
 
             try:
@@ -100,15 +102,18 @@ def _iter_validated_fields(
         raise DataError(f"Не вдалося прочитати файл: {path}") from error
 
 
-def iter_records(path: Path) -> Iterator[dict[str, object]]:
+def iter_records(
+    path: Path,
+) -> Generator[dict[str, object], None, None]:
     """Повертає словникові записи для сумісності з Lab 6."""
-    for meter, reading_date, value, tariff in _iter_validated_fields(path):
-        yield {
-            "meter": meter,
-            "date": reading_date,
-            "value": value,
-            "tariff": tariff,
-        }
+    with closing(_iter_validated_fields(path)) as fields:
+        for meter, reading_date, value, tariff in fields:
+            yield {
+                "meter": meter,
+                "date": reading_date,
+                "value": value,
+                "tariff": tariff,
+            }
 
 
 def load_records(path: Path) -> list[dict[str, object]]:
@@ -134,10 +139,13 @@ def create_reading(
     return Reading(meter, reading_date, value, tariff)
 
 
-def iter_readings(path: Path) -> Iterator[Reading]:
+def iter_readings(
+    path: Path,
+) -> Generator[Reading, None, None]:
     """Потоково читає CSV та створює об'єкти показників."""
-    for meter, reading_date, value, tariff in _iter_validated_fields(path):
-        yield create_reading(meter, reading_date, value, tariff)
+    with closing(_iter_validated_fields(path)) as fields:
+        for meter, reading_date, value, tariff in fields:
+            yield create_reading(meter, reading_date, value, tariff)
 
 
 def load_readings(path: Path) -> list[Reading]:

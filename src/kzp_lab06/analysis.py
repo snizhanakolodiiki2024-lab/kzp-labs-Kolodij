@@ -1,8 +1,12 @@
 """Аналіз комунальних показників засобами Python."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
-from kzp_lab06.models import Reading, ReadingProtocol, ReadingSummary
+from kzp_lab06.models import (
+    DetailedReadingProtocol,
+    ReadingProtocol,
+    ReadingSummary,
+)
 
 DEFAULT_THRESHOLD = 75.0
 
@@ -114,15 +118,15 @@ def summarize_readings(
 
 
 def filter_readings_above_threshold(
-    readings: list[Reading],
+    readings: Sequence[DetailedReadingProtocol],
     threshold: float = DEFAULT_THRESHOLD,
-) -> list[Reading]:
+) -> list[DetailedReadingProtocol]:
     """Повертає об'єкти зі споживанням понад заданий поріг."""
     return [reading for reading in readings if reading.value > threshold]
 
 
 def sum_readings_by_meter(
-    readings: list[Reading],
+    readings: Sequence[DetailedReadingProtocol],
 ) -> dict[str, float]:
     """Обчислює сумарне споживання за лічильниками."""
     totals: dict[str, float] = {}
@@ -134,7 +138,7 @@ def sum_readings_by_meter(
 
 
 def unique_reading_meters(
-    readings: list[Reading],
+    readings: Sequence[DetailedReadingProtocol],
 ) -> set[str]:
     """Повертає множину унікальних лічильників."""
     return {reading.meter for reading in readings}
@@ -148,8 +152,8 @@ def total_reading_cost(
 
 
 def max_object_reading(
-    readings: list[Reading],
-) -> Reading | None:
+    readings: Sequence[DetailedReadingProtocol],
+) -> DetailedReadingProtocol | None:
     """Повертає об'єкт із найбільшим споживанням."""
     return max(
         readings,
@@ -159,7 +163,7 @@ def max_object_reading(
 
 
 def summarize_object_metrics(
-    readings: list[Reading],
+    readings: Sequence[DetailedReadingProtocol],
     *metrics: str,
     threshold: float = DEFAULT_THRESHOLD,
     **labels: str,

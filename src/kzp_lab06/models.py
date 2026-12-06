@@ -3,7 +3,7 @@
 import math
 from dataclasses import dataclass
 from datetime import date
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
 
 class Reading:
@@ -184,4 +184,24 @@ class ReadingProtocol(Protocol):
 
     def cost(self) -> float:
         """Повертає вартість споживання."""
+        ...
+
+
+@runtime_checkable
+class DetailedReadingProtocol(ReadingProtocol, Protocol):
+    """Розширений контракт комунальних показників для аналізу."""
+
+    @property
+    def date(self) -> date:
+        """Повертає дату показника."""
+        ...
+
+    @property
+    def value(self) -> float:
+        """Повертає значення споживання."""
+        ...
+
+    @property
+    def tariff(self) -> float:
+        """Повертає тариф."""
         ...
