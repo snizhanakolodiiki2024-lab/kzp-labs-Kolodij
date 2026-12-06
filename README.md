@@ -1,8 +1,11 @@
 ﻿# Кросплатформні засоби програмування
 
-**Виконала:** Колодій С. М.  
-**Група:** КІ-303  
-**Варіант:** №9  
+**Виконала:** Колодій С. М.
+
+**Група:** КІ-303
+
+**Варіант:** №9
+
 **Предметна область:** комунальні показники
 
 ## Структура репозиторію
@@ -12,7 +15,7 @@ Java та Python фізично розділено на незалежні Git-�
 | Гілка | Мова | Лабораторні роботи |
 |---|---|---|
 | [java](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/tree/java) | Java 21 | №1–5 |
-| [python](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/tree/python) | Python 3.12 | №6 |
+| [python](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/tree/python) | Python 3.12 | №6–7 |
 
 Кожна гілка містить власний вихідний код, тести, вхідні дані, документацію та конфігурацію збірки.
 
@@ -21,7 +24,7 @@ Java та Python фізично розділено на незалежні Git-�
 ## Тестування та CI
 
 - Java — 123 тести, Maven та SpotBugs.
-- Python — 74 тести, pytest та Ruff.
+- Python — 192 тести, pytest та Ruff.
 
 Для кожного проєкту налаштовано незалежний GitHub Actions workflow на Ubuntu, Windows та macOS.
 
