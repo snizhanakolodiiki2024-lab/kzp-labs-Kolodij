@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kzp-utility-report"
-version = "6.0.0"
-description = "Utility readings analysis - KZP Lab 6, Variant 9"
+version = "7.0.0"
+description = "Object-oriented utility readings analysis - KZP Lab 7, Variant 9"
 requires-python = ">=3.11"
 
 [project.optional-dependencies]

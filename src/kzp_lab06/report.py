@@ -4,12 +4,18 @@ from pathlib import Path
 
 from .analysis import (
     DEFAULT_THRESHOLD,
+    max_object_reading,
     max_reading,
     sum_by_meter,
+    sum_readings_by_meter,
     summarize,
+    summarize_object_metrics,
     total_cost,
+    total_reading_cost,
     unique_meters,
+    unique_reading_meters,
 )
+from .models import Reading
 
 
 def display_meter(meter: str) -> str:
@@ -17,30 +23,25 @@ def display_meter(meter: str) -> str:
     return meter.replace("\\", "\\\\").replace("\n", "\\n")
 
 
-def format_report(
-    records: list[dict[str, object]],
-    threshold: float = DEFAULT_THRESHOLD,
+def _render_report(
+    *,
+    count: int,
+    totals: dict[str, float],
+    meters: set[str],
+    maximum: tuple[str, str, float] | None,
+    cost: float,
+    summary: dict[str, object],
+    threshold: float,
 ) -> str:
-    """Формує детермінований текстовий звіт."""
-    totals = sum_by_meter(records)
-    meters = unique_meters(records)
-    maximum = max_reading(records)
-
-    summary = summarize(
-        records,
-        "value",
-        "cost",
-        threshold=threshold,
-    )
-
+    """Формує спільне текстове представлення результатів аналізу."""
     lines = [
         "ЗВІТ КОМУНАЛЬНИХ ПОКАЗНИКІВ",
         "Лабораторна робота №6. Варіант №9",
         "",
-        f"Кількість записів: {len(records)}",
+        f"Кількість записів: {count}",
         f"Кількість унікальних лічильників: {len(meters)}",
         f"Сумарне споживання: {sum(totals.values()):.2f}",
-        f"Загальна вартість: {total_cost(records):.2f} грн",
+        f"Загальна вартість: {cost:.2f} грн",
         "",
         "НАЙБІЛЬШИЙ ПОКАЗНИК",
     ]
@@ -48,11 +49,13 @@ def format_report(
     if maximum is None:
         lines.append("Дані відсутні")
     else:
+        meter, reading_date, value = maximum
+
         lines.extend(
             [
-                f"Лічильник: {display_meter(str(maximum['meter']))}",
-                f"Дата: {maximum['date']}",
-                f"Значення: {float(maximum['value']):.2f}",
+                f"Лічильник: {display_meter(meter)}",
+                f"Дата: {reading_date}",
+                f"Значення: {value:.2f}",
             ]
         )
 
@@ -83,6 +86,78 @@ def format_report(
     )
 
     return "\n".join(lines) + "\n"
+
+
+def format_report(
+    records: list[dict[str, object]],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> str:
+    """Формує звіт словникової моделі для сумісності з Lab 6."""
+    totals = sum_by_meter(records)
+    meters = unique_meters(records)
+    maximum = max_reading(records)
+
+    maximum_data = None
+
+    if maximum is not None:
+        maximum_data = (
+            str(maximum["meter"]),
+            str(maximum["date"]),
+            float(maximum["value"]),
+        )
+
+    summary = summarize(
+        records,
+        "value",
+        "cost",
+        threshold=threshold,
+    )
+
+    return _render_report(
+        count=len(records),
+        totals=totals,
+        meters=meters,
+        maximum=maximum_data,
+        cost=total_cost(records),
+        summary=summary,
+        threshold=threshold,
+    )
+
+
+def format_object_report(
+    readings: list[Reading],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> str:
+    """Формує звіт на основі об'єктної моделі Lab 7."""
+    totals = sum_readings_by_meter(readings)
+    meters = unique_reading_meters(readings)
+    maximum = max_object_reading(readings)
+
+    maximum_data = None
+
+    if maximum is not None:
+        maximum_data = (
+            maximum.meter,
+            maximum.date.isoformat(),
+            maximum.value,
+        )
+
+    summary = summarize_object_metrics(
+        readings,
+        "value",
+        "cost",
+        threshold=threshold,
+    )
+
+    return _render_report(
+        count=len(readings),
+        totals=totals,
+        meters=meters,
+        maximum=maximum_data,
+        cost=total_reading_cost(readings),
+        summary=summary,
+        threshold=threshold,
+    )
 
 
 def write_report(path: Path, text: str) -> None:

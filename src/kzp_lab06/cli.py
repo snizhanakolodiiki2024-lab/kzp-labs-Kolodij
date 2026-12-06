@@ -1,4 +1,4 @@
-"""Інтерфейс командного рядка для лабораторної роботи №6."""
+"""Інтерфейс командного рядка для лабораторної роботи №7."""
 
 import argparse
 import math
@@ -7,8 +7,8 @@ from pathlib import Path
 
 from .analysis import DEFAULT_THRESHOLD
 from .errors import DataError
-from .loader import load_records
-from .report import format_report, write_report
+from .loader import load_readings
+from .report import format_object_report, write_report
 
 
 def configure_encoding() -> None:
@@ -21,11 +21,11 @@ def configure_encoding() -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Обробляє аргументи CLI та формує текстовий звіт."""
+    """Обробляє аргументи CLI та формує об'єктний звіт."""
     configure_encoding()
 
     parser = argparse.ArgumentParser(
-        description="Обробка комунальних показників. Lab 6, варіант 9."
+        description="Обробка комунальних показників. Lab 7, варіант 9."
     )
 
     parser.add_argument(
@@ -63,8 +63,8 @@ def main(argv: list[str] | None = None) -> int:
         ):
             raise DataError("Вхідний та вихідний файли мають бути різними")
 
-        records = load_records(args.input_csv)
-        report = format_report(records, args.threshold)
+        readings = load_readings(args.input_csv)
+        report = format_object_report(readings, args.threshold)
 
         write_report(args.output_report, report)
 

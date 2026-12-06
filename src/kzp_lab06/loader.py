@@ -2,11 +2,14 @@
 
 import csv
 import math
-from collections.abc import Iterator
+from collections.abc import Generator
+from contextlib import closing
 from datetime import date
 from pathlib import Path
 
 from .errors import DataError
+from .models import ElectricityReading, Reading, WaterReading
+from .resources import CsvSource
 
 REQUIRED_FIELDS = {"meter", "date", "value", "tariff"}
 
@@ -63,10 +66,12 @@ def parse_date(
         raise DataError(f"Рядок {row_number}: некоректне поле date") from error
 
 
-def iter_records(path: Path) -> Iterator[dict[str, object]]:
-    """Потоково читає та перевіряє записи CSV."""
+def _iter_validated_fields(
+    path: Path,
+) -> Generator[tuple[str, date, float, float], None, None]:
+    """Потоково читає та перевіряє поля CSV."""
     try:
-        with path.open("r", encoding="utf-8", newline="") as source:
+        with CsvSource(path) as source:
             reader = csv.DictReader(source, strict=True)
 
             try:
@@ -83,12 +88,12 @@ def iter_records(path: Path) -> Iterator[dict[str, object]]:
                     if None in row:
                         raise DataError(f"Рядок {row_number}: зайві поля")
 
-                    yield {
-                        "meter": parse_text(row, "meter", row_number),
-                        "date": parse_date(row, row_number),
-                        "value": parse_number(row, "value", row_number),
-                        "tariff": parse_number(row, "tariff", row_number),
-                    }
+                    yield (
+                        parse_text(row, "meter", row_number),
+                        parse_date(row, row_number),
+                        parse_number(row, "value", row_number),
+                        parse_number(row, "tariff", row_number),
+                    )
 
             except csv.Error as error:
                 raise DataError(f"Рядок {reader.line_num}: пошкоджений CSV") from error
@@ -97,6 +102,52 @@ def iter_records(path: Path) -> Iterator[dict[str, object]]:
         raise DataError(f"Не вдалося прочитати файл: {path}") from error
 
 
+def iter_records(
+    path: Path,
+) -> Generator[dict[str, object], None, None]:
+    """Повертає словникові записи для сумісності з Lab 6."""
+    with closing(_iter_validated_fields(path)) as fields:
+        for meter, reading_date, value, tariff in fields:
+            yield {
+                "meter": meter,
+                "date": reading_date,
+                "value": value,
+                "tariff": tariff,
+            }
+
+
 def load_records(path: Path) -> list[dict[str, object]]:
-    """Читає CSV та повертає список перевірених записів."""
+    """Читає CSV та повертає список перевірених словникових записів."""
     return list(iter_records(path))
+
+
+def create_reading(
+    meter: str,
+    reading_date: date,
+    value: float,
+    tariff: float,
+) -> Reading:
+    """Створює відповідний тип комунального показника."""
+    normalized_meter = meter.strip().casefold()
+
+    if normalized_meter.startswith("електролічильник"):
+        return ElectricityReading(meter, reading_date, value, tariff)
+
+    if normalized_meter.startswith("водомір"):
+        return WaterReading(meter, reading_date, value, tariff)
+
+    return Reading(meter, reading_date, value, tariff)
+
+
+def iter_readings(
+    path: Path,
+) -> Generator[Reading, None, None]:
+    """Потоково читає CSV та створює об'єкти показників."""
+    with closing(_iter_validated_fields(path)) as fields:
+        for meter, reading_date, value, tariff in fields:
+            yield create_reading(meter, reading_date, value, tariff)
+
+
+def load_readings(path: Path) -> list[Reading]:
+    """Повертає список об'єктів комунальних показників."""
+    return list(iter_readings(path))
