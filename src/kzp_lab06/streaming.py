@@ -1,5 +1,6 @@
-"""Порівняння базового та потокового аналізу CSV."""
+"""Порівняння словникового та об'єктного аналізу CSV."""
 
+from collections.abc import Iterable
 from contextlib import closing
 from itertools import islice
 from pathlib import Path
@@ -12,14 +13,15 @@ from .analysis import (
     total_cost,
     unique_meters,
 )
-from .loader import iter_records, load_records
+from .loader import iter_readings, load_readings, load_records
+from .models import Reading
 
 
-def analyze_in_memory(
+def analyze_dictionary_in_memory(
     path: Path,
     threshold: float = DEFAULT_THRESHOLD,
 ) -> dict[str, object]:
-    """Аналізує CSV із завантаженням усіх записів у пам'ять."""
+    """Аналізує CSV за допомогою словникової моделі Lab 6."""
     records = load_records(path)
     totals = sum_by_meter(records)
 
@@ -39,53 +41,55 @@ def analyze_in_memory(
     }
 
 
-def analyze_streaming(
-    path: Path,
-    threshold: float = DEFAULT_THRESHOLD,
-    batch_size: int = 1024,
+def _analyze_objects(
+    readings: Iterable[Reading],
+    threshold: float,
 ) -> dict[str, object]:
-    """Аналізує CSV обмеженими порціями записів."""
-    if batch_size <= 0:
-        raise ValueError("Розмір порції має бути додатним")
-
+    """Виконує спільний поліморфний аналіз об'єктів."""
     count = 0
     cost = 0.0
     totals: dict[str, float] = {}
-    maximum: dict[str, object] | None = None
+    maximum: Reading | None = None
 
     filtered_count = 0
     filtered_value = 0.0
     filtered_cost = 0.0
 
-    with closing(iter_records(path)) as records:
-        while batch := list(islice(records, batch_size)):
-            for record in batch:
-                meter = str(record["meter"])
-                value = float(record["value"])
-                tariff = float(record["tariff"])
+    for reading in readings:
+        meter = reading.meter
+        value = reading.value
+        reading_cost = reading.cost()
 
-                record_cost = value * tariff
+        count += 1
+        cost += reading_cost
 
-                count += 1
-                cost += record_cost
+        totals[meter] = totals.get(meter, 0.0) + value
 
-                totals[meter] = totals.get(meter, 0.0) + value
+        if maximum is None or value > maximum.value:
+            maximum = reading
 
-                if maximum is None or value > float(maximum["value"]):
-                    maximum = record
-
-                if value > threshold:
-                    filtered_count += 1
-                    filtered_value += value
-                    filtered_cost += record_cost
+        if value > threshold:
+            filtered_count += 1
+            filtered_value += value
+            filtered_cost += reading_cost
 
     totals = dict(sorted(totals.items()))
+
+    maximum_data = None
+
+    if maximum is not None:
+        maximum_data = {
+            "meter": maximum.meter,
+            "date": maximum.date,
+            "value": maximum.value,
+            "tariff": maximum.tariff,
+        }
 
     return {
         "count": count,
         "total_value": sum(totals.values()),
         "total_cost": cost,
-        "maximum": maximum,
+        "maximum": maximum_data,
         "totals": totals,
         "meters": sorted(totals),
         "filtered": {
@@ -94,3 +98,32 @@ def analyze_streaming(
             "cost": filtered_cost,
         },
     }
+
+
+def analyze_in_memory(
+    path: Path,
+    threshold: float = DEFAULT_THRESHOLD,
+) -> dict[str, object]:
+    """Аналізує CSV із завантаженням усіх об'єктів у пам'ять."""
+    readings = load_readings(path)
+
+    return _analyze_objects(readings, threshold)
+
+
+def analyze_streaming(
+    path: Path,
+    threshold: float = DEFAULT_THRESHOLD,
+    batch_size: int = 1024,
+) -> dict[str, object]:
+    """Потоково аналізує об'єкти обмеженими порціями."""
+    if batch_size <= 0:
+        raise ValueError("Розмір порції має бути додатним")
+
+    def iter_batches() -> Iterable[Reading]:
+        """Повертає об'єкти з послідовних порцій CSV."""
+        with closing(iter_readings(path)) as readings:
+            while batch := list(islice(readings, batch_size)):
+                yield from batch
+
+    with closing(iter_batches()) as readings:
+        return _analyze_objects(readings, threshold)

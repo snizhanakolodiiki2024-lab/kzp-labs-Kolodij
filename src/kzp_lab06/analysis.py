@@ -1,7 +1,8 @@
 """Аналіз комунальних показників засобами Python."""
 
 from collections.abc import Iterable
-from kzp_lab06.models import ReadingProtocol, ReadingSummary
+
+from kzp_lab06.models import Reading, ReadingProtocol, ReadingSummary
 
 DEFAULT_THRESHOLD = 75.0
 
@@ -110,3 +111,82 @@ def summarize_readings(
         total_cost=total,
         cost_by_meter=tuple(sorted(costs.items())),
     )
+
+
+def filter_readings_above_threshold(
+    readings: list[Reading],
+    threshold: float = DEFAULT_THRESHOLD,
+) -> list[Reading]:
+    """Повертає об'єкти зі споживанням понад заданий поріг."""
+    return [reading for reading in readings if reading.value > threshold]
+
+
+def sum_readings_by_meter(
+    readings: list[Reading],
+) -> dict[str, float]:
+    """Обчислює сумарне споживання за лічильниками."""
+    totals: dict[str, float] = {}
+
+    for reading in readings:
+        totals[reading.meter] = totals.get(reading.meter, 0.0) + reading.value
+
+    return dict(sorted(totals.items()))
+
+
+def unique_reading_meters(
+    readings: list[Reading],
+) -> set[str]:
+    """Повертає множину унікальних лічильників."""
+    return {reading.meter for reading in readings}
+
+
+def total_reading_cost(
+    readings: Iterable[ReadingProtocol],
+) -> float:
+    """Поліморфно обчислює загальну вартість споживання."""
+    return sum((reading.cost() for reading in readings), 0.0)
+
+
+def max_object_reading(
+    readings: list[Reading],
+) -> Reading | None:
+    """Повертає об'єкт із найбільшим споживанням."""
+    return max(
+        readings,
+        key=lambda reading: reading.value,
+        default=None,
+    )
+
+
+def summarize_object_metrics(
+    readings: list[Reading],
+    *metrics: str,
+    threshold: float = DEFAULT_THRESHOLD,
+    **labels: str,
+) -> dict[str, object]:
+    """Обчислює вибрані метрики об'єктних записів."""
+    allowed_metrics = {"value", "cost"}
+
+    for metric in metrics:
+        if metric not in allowed_metrics:
+            raise ValueError(f"Невідома метрика: {metric}")
+
+    selected = filter_readings_above_threshold(readings, threshold)
+
+    result: dict[str, object] = {"count": len(selected)}
+
+    for metric in metrics:
+        label = labels.get(metric, metric)
+
+        if label in result:
+            raise ValueError(f"Повторювана назва показника: {label}")
+
+        if metric == "value":
+            result[label] = sum(
+                (reading.value for reading in selected),
+                0.0,
+            )
+        elif metric == "cost":
+            result[label] = total_reading_cost(selected)
+
+    return result

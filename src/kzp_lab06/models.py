@@ -75,6 +75,40 @@ class Reading:
         """Обчислює вартість споживання."""
         return self.value * self.tariff
 
+    def __str__(self) -> str:
+        """Повертає зрозуміле текстове представлення показника."""
+        return (
+            f"{self.meter}: {self.date.isoformat()}, "
+            f"споживання {self.value:.2f}, "
+            f"вартість {self.cost():.2f} грн"
+        )
+
+    def __repr__(self) -> str:
+        """Повертає діагностичне представлення об'єкта."""
+        return (
+            f"{type(self).__name__}("
+            f"meter={self.meter!r}, "
+            f"reading_date={self.date!r}, "
+            f"value={self.value!r}, "
+            f"tariff={self.tariff!r})"
+        )
+
+    def __eq__(self, other: object) -> bool:
+        """Порівнює об'єкти одного підтипу за повним станом."""
+        if not isinstance(other, Reading):
+            return NotImplemented
+
+        return type(self) is type(other) and self.__dict__ == other.__dict__
+
+    def sort_key(self) -> tuple[str, str, float, float]:
+        """Повертає ключ для впорядкування показників."""
+        return (
+            self.date.isoformat(),
+            self.meter,
+            self.value,
+            self.tariff,
+        )
+
 
 @dataclass(frozen=True)
 class ReadingSummary:
@@ -127,6 +161,17 @@ class WaterReading(Reading):
     def cost(self) -> float:
         """Обчислює вартість водопостачання та водовідведення."""
         return self.value * (self.tariff + self.wastewater_tariff)
+
+    def __repr__(self) -> str:
+        """Повертає повне діагностичне представлення показника води."""
+        return (
+            f"{type(self).__name__}("
+            f"meter={self.meter!r}, "
+            f"reading_date={self.date!r}, "
+            f"value={self.value!r}, "
+            f"tariff={self.tariff!r}, "
+            f"wastewater_tariff={self.wastewater_tariff!r})"
+        )
 
 
 class ReadingProtocol(Protocol):
