@@ -3323,7 +3323,9 @@ Pull Request #39 успішно об'єднано з `main`.
 
 **Робоча гілка:** `lab7`.
 
-**Базова гілка:** `python`.
+**Базова та актуальна гілка:** `python`.
+
+**Git-тег:** `v7.0.0`.
 
 Репозиторій:
 
@@ -3411,6 +3413,10 @@ pytest та Ruff
 Пакетування wheel
        ↓
 Кросплатформний CI
+       ↓
+Pull Request
+       ↓
+Git-тег
 ```
 
 Також виконати додаткові завдання ⭐:
@@ -3541,7 +3547,14 @@ Your branch is up to date with 'origin/lab7'.
 nothing to commit, working tree clean
 ```
 
-Гілка `lab7` використовується для реалізації всіх рівнів лабораторної роботи №7.
+Гілка `lab7` використовувалася для реалізації всіх рівнів лабораторної роботи №7.
+
+Підготовчий коміт:
+
+```text
+b7c1623
+Lab 7: prepare project and document object model
+```
 
 Підготовчий етап виконано в межах GitHub Issue #40.
 
@@ -3711,7 +3724,14 @@ csv.DictReader(source, strict=True)
 
 Каталог `reports/` використовується для локальних результатів виконання програми.
 
-Віртуальні середовища, кеші, результати збірки та згенеровані великі CSV не повинні додаватися до Git.
+Віртуальні середовища, кеші, результати збірки та згенеровані великі CSV не додаються до Git.
+
+Для ігнорування великого CSV лабораторної роботи №7 до `.gitignore` додано:
+
+```gitignore
+# Lab 7 generated benchmark data
+/reports/lab7-large-input.csv
+```
 
 ### Призначення модулів
 
@@ -4052,6 +4072,10 @@ def summarize_readings(
 Основний алгоритм:
 
 ```python
+count = 0
+total = 0.0
+costs: dict[str, float] = {}
+
 for reading in readings:
     cost = reading.cost()
 
@@ -4142,6 +4166,7 @@ tests/test_object_analysis.py
 
 ```text
 115 passed in 1.79s
+All checks passed!
 25 files already formatted
 ```
 
@@ -5152,7 +5177,7 @@ Version: 7.0.0
 No broken requirements found.
 ```
 
-### Запуск установленого CLI
+### Запуск встановленого CLI
 
 Перевірено наявність виконуваного файла:
 
@@ -5265,6 +5290,8 @@ Success
 3 artifacts
 32 s
 ```
+
+Після завершення всіх етапів лабораторної роботи створено та опубліковано Git-тег `v7.0.0`.
 
 Рівень 3 виконано в межах GitHub Issue #44.
 
@@ -5709,6 +5736,8 @@ reports/lab7-large-input.csv
 
 Початковий контрольний CSV не змінюється.
 
+Згенерований великий CSV виключено з відстеження Git через `.gitignore`.
+
 ### Вимірювання пам'яті
 
 Для вимірювання використовується:
@@ -6077,6 +6106,13 @@ All checks passed!
 
 Три додаткові завдання виконано в межах GitHub Issue #45.
 
+Коміт:
+
+```text
+442fcc6
+Lab 7 Bonus: implement extended Protocol, context manager and memory benchmark
+```
+
 ---
 
 ## 13. Порівняння словникової та об'єктної моделей
@@ -6222,7 +6258,192 @@ All checks passed!
 34 files already formatted
 ```
 
+Після оновлення документації та перед фінальним комітом додаткових завдань:
+
+```text
+192 passed in 2.43s
+All checks passed!
+34 files already formatted
+```
+
+Після об'єднання Pull Request #47:
+
+```text
+192 passed in 2.58s
+All checks passed!
+34 files already formatted
+```
+
 Усі 192 автоматизовані Python-тести пройшли успішно.
+
+### Остаточна перевірка пакета після додаткових завдань
+
+Після реалізації всіх трьох додаткових завдань повторно виконано збірку пакета версії `7.0.0`.
+
+Команди:
+
+```powershell
+$project = (Get-Location).Path
+$checkRoot = Join-Path (Split-Path $project -Parent) ("lab7-release-wheel-" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$buildDir = Join-Path $checkRoot "dist"
+
+New-Item -ItemType Directory -Force $buildDir
+python -m build --outdir "$buildDir"
+```
+
+Створено:
+
+```text
+kzp_utility_report-7.0.0-py3-none-any.whl
+kzp_utility_report-7.0.0.tar.gz
+```
+
+Остаточний wheel містить усі програмні модулі, зокрема:
+
+```text
+models.py
+resources.py
+model_benchmark.py
+```
+
+Створено чисте віртуальне середовище:
+
+```powershell
+python -m venv "$checkRoot/.venv-wheel"
+$wheelPython = Join-Path $checkRoot ".venv-wheel/Scripts/python.exe"
+Test-Path $wheelPython
+```
+
+Результат:
+
+```text
+True
+```
+
+Встановлення:
+
+```powershell
+$wheel = Get-ChildItem $buildDir -Filter "*.whl" | Select-Object -First 1
+& $wheelPython -m pip install "$($wheel.FullName)"
+& $wheelPython -m pip show kzp-utility-report
+& $wheelPython -m pip check
+```
+
+Фактичний результат:
+
+```text
+Successfully installed kzp-utility-report-7.0.0
+Version: 7.0.0
+No broken requirements found.
+```
+
+Пакет встановлено без dev-залежностей.
+
+### Перевірка доступності додаткових завдань
+
+Перевірено імпорт усіх нових модулів після незалежного встановлення wheel.
+
+```powershell
+$wheelCli = Join-Path $checkRoot ".venv-wheel/Scripts/kzp-report.exe"
+Test-Path $wheelCli
+Push-Location $checkRoot
+```
+
+Перевірка імпорту:
+
+```powershell
+& $wheelPython -c "from kzp_lab06.models import DetailedReadingProtocol; from kzp_lab06.resources import CsvSource; from kzp_lab06.model_benchmark import compare_models; print('All bonus modules imported successfully')"
+```
+
+Фактичний результат:
+
+```text
+All bonus modules imported successfully
+```
+
+### Остаточна перевірка встановленого CLI
+
+Успішний сценарій:
+
+```powershell
+& $wheelCli "$project/data/input.csv" "wheel-summary.txt"
+```
+
+Перевірка коду завершення:
+
+```powershell
+$LASTEXITCODE
+```
+
+Результат:
+
+```text
+0
+```
+
+Перевірка SHA-256:
+
+```powershell
+(Get-FileHash wheel-summary.txt).Hash -eq (Get-FileHash "$project/../lab6-baseline/summary.txt").Hash
+```
+
+Результат:
+
+```text
+True
+```
+
+Помилковий сценарій:
+
+```powershell
+& $wheelCli "missing.csv" "error-report.txt"
+```
+
+Результат:
+
+```text
+Помилка даних: Не вдалося прочитати файл: missing.csv
+```
+
+Перевірка:
+
+```powershell
+$LASTEXITCODE
+Test-Path error-report.txt
+```
+
+Результат:
+
+```text
+2
+False
+```
+
+Повернення до вихідного проєкту:
+
+```powershell
+Pop-Location
+git branch --show-current
+git status --short
+```
+
+### Підсумок перевірки пакета
+
+| Перевірка | Результат |
+|---|---|
+| Версія пакета | 7.0.0 |
+| Збірка wheel | Success |
+| Збірка source distribution | Success |
+| Незалежне встановлення | Success |
+| Pip check | Success |
+| Імпорт додаткових модулів | Success |
+| Успішний запуск CLI | Exit code 0 |
+| Помилковий запуск CLI | Exit code 2 |
+| Створення звіту при помилці | False |
+| Збіг SHA-256 звітів Lab 6 та Lab 7 | True |
+| Незмінність вхідного CSV | True |
+
+Підтверджено коректність остаточної версії пакета, збереження попередньої функціональності та доступність усіх трьох додаткових завдань після незалежного встановлення wheel.
 
 ---
 
@@ -6248,14 +6469,14 @@ macos-latest
 
 На кожній операційній системі використовується Python 3.12.
 
-### Результати CI за рівнями
+### Результати CI за етапами
 
-| ОС | Python CI #16 | Python CI #17 | Python CI #18 |
-|---|---|---|---|
-| Ubuntu | Success | Success | Success |
-| Windows | Success | Success | Success |
-| macOS | Success | Success | Success |
-| Артефакти | 3 | 3 | 3 |
+| ОС | CI #16 | CI #17 | CI #18 | CI #19 | CI #23 |
+|---|---|---|---|---|---|
+| Ubuntu | Success | Success | Success | Success | Success |
+| Windows | Success | Success | Success | Success | Success |
+| macOS | Success | Success | Success | Success | Success |
+| Артефакти | 3 | 3 | 3 | 3 | 3 |
 
 ### Тривалість workflow
 
@@ -6264,6 +6485,8 @@ macos-latest
 | Рівень 1 — CI #16 | 35 с |
 | Рівень 2 — CI #17 | 41 с |
 | Рівень 3 — CI #18 | 32 с |
+| Додаткові завдання — CI #19 | 47 с |
+| Фінальна документація — CI #23 | 45 с |
 
 ### Основні коміти
 
@@ -6274,8 +6497,12 @@ macos-latest
 | `202e6c3` | Рівень 1 |
 | `eb0d060` | Рівень 2 |
 | `8747700` | Рівень 3 |
+| `442fcc6` | Додаткові завдання |
+| `b40f79f` | Документування результатів CI після додаткових завдань |
+| `399d797` | Merge Pull Request #47 |
+| `8cfbbdb` | Фінальна документація після merge |
 
-На рівні 3 опубліковано три wheel-артефакти версії `7.0.0`.
+Перший підготовчий коміт мав неуспішний статус перевірок. Наступні коміти рівнів лабораторної роботи успішно пройшли CI. Історію комітів збережено.
 
 ### Результати CI після додаткових завдань
 
@@ -6289,6 +6516,7 @@ Python CI #19 — Success.
 
 ```text
 Commit: 442fcc6
+Branch: lab7
 Status: Success
 Jobs completed: 3
 Artifacts: 3
@@ -6297,25 +6525,61 @@ Duration: 47 s
 
 Усі перевірки після реалізації додаткових завдань успішно пройдено на трьох операційних системах.
 
+### Фінальний CI після merge
+
+Після об'єднання Pull Request #47 з гілкою `python` оновлено документацію.
+
+Створено коміт:
+
+```text
+8cfbbdb
+Docs: finalize Lab 7 documentation after merge
+```
+
+Python CI #23 — Success.
+
+| Операційна система | Результат |
+|---|---|
+| Ubuntu | Success |
+| Windows | Success |
+| macOS | Success |
+
+Фактичний результат:
+
+```text
+Commit: 8cfbbdb
+Branch: python
+Status: Success
+Jobs completed: 3
+Artifacts: 3
+Duration: 45 s
+```
+
+Підтверджено кросплатформність остаточної версії Python-проєкту.
+
+Опубліковано три wheel-артефакти версії `7.0.0`.
+
 GitHub Actions:
 
 https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
 
 ---
 
-## 16. GitHub Issues і Pull Request
+## 16. GitHub Issues, Pull Request та версіонування
 
 Для Lab 7 створено сім GitHub Issues.
 
-| Issue | Завдання | Результат |
-|---|---|---|
-| [#40](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/40) | Підготовка проєкту та контрольні результати Lab 6 | Контрольні дані, SHA-256, гілка lab7 |
-| [#41](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/41) | Об'єктна модель, property, dataclass та поліморфізм | 115 тестів, CI #16 |
-| [#42](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/42) | Спеціальні методи, модулі та об'єктна обробка CSV | Об'єктна модель застосунку |
-| [#43](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/43) | Тестування, сумісність, Ruff та пакетування wheel | 169 тестів, SHA-256, wheel |
-| [#44](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/44) | Кросплатформний CI та версіонування | CI #18, версія 7.0.0 |
-| [#45](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/45) | Protocol, контекстний менеджер та benchmark | Три додаткові завдання, 23 нові тести |
-| [#46](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/46) | Документація та фінальний Pull Request | Оновлено документацію, Pull Request #47 — Merged |
+### GitHub Issues
+
+| Issue | Завдання | Результат | Статус |
+|---|---|---|---|
+| [#40](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/40) | Підготовка проєкту та контрольні результати Lab 6 | Контрольні дані, SHA-256, гілка lab7 | Done |
+| [#41](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/41) | Об'єктна модель, property, dataclass та поліморфізм | 115 тестів, CI #16 | Done |
+| [#42](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/42) | Спеціальні методи, модулі та об'єктна обробка CSV | Об'єктна модель застосунку | Done |
+| [#43](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/43) | Тестування, сумісність, Ruff та пакетування wheel | 169 тестів, SHA-256, wheel | Done |
+| [#44](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/44) | Кросплатформний CI та версіонування | CI #18, CI #23, тег v7.0.0 | Done |
+| [#45](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/45) | Protocol, контекстний менеджер та benchmark | Три додаткові завдання, 23 нові тести | Done |
+| [#46](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/46) | Документація та фінальний Pull Request | Оновлено документацію, Pull Request #47 — Merged | Done |
 
 ### Робоча гілка
 
@@ -6330,17 +6594,30 @@ python
 ```
 
 Фінальний Pull Request #47 виконано між гілками:
+
 ```text
 lab7 -> python
 ```
 
-Гілка `main` не використовується для об'єднання Python-коду.
+Гілка `main` не використовувалася для об'єднання Python-коду.
 
 Java-проєкт залишається в окремій гілці `java`.
 
 ### Фінальний Pull Request
 
-У фінальному Pull Request #47 зазначено:
+Назва Pull Request:
+
+```text
+Lab 7: Object-oriented Python data processing, cross-platform CI and bonus tasks
+```
+
+Номер:
+
+```text
+#47
+```
+
+У фінальному Pull Request зазначено:
 
 - реалізацію трьох рівнів складності;
 - об'єктну модель;
@@ -6357,34 +6634,17 @@ Java-проєкт залишається в окремій гілці `java`.
 - оновлення документації;
 - зв'язок із GitHub Issues #40–#46.
 
-Після merge необхідно перевірити закриття всіх відповідних Issues.
-
-Оскільки цільова гілка `python` не є основною гілкою `main`, автоматичне закриття Issues через ключові слова Pull Request може не виконатися. У такому разі Issues необхідно закрити вручну.
-
-### Версія та Git-тег
-
-Поточна версія пакета:
+Для зв'язку із завданнями використано:
 
 ```text
-7.0.0
+Closes #40
+Closes #41
+Closes #42
+Closes #43
+Closes #44
+Closes #45
+Closes #46
 ```
-
-Запланований фінальний Git-тег:
-
-```text
-v7.0.0
-```
-
-Після фінального merge передбачено виконати:
-
-```powershell
-git switch python
-git pull origin python
-git tag -a v7.0.0 -m "Lab 7: object-oriented utility readings analysis"
-git push origin v7.0.0
-```
-
-Попередні Git-теги збережено.
 
 ### Результати фінального Pull Request
 
@@ -6410,14 +6670,78 @@ Pull Request #47 успішно створено та об'єднано з гі�
 | Windows | Success | Success |
 | macOS | Success | Success |
 
+Загальний результат:
+
+```text
+All checks have passed
+6 successful checks
+No conflicts with base branch
+```
+
+Об'єднання виконано зі збереженням історії комітів.
+
+Результат:
+
+```text
+Pull request successfully merged and closed
+```
+
+Pull Request:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47
+
+Перевірки Pull Request:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47/checks
+
+Merge-коміт:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/commit/399d797
+
+### Синхронізація після merge
+
 Після merge виконано синхронізацію локальної гілки `python`:
 
 ```powershell
 git switch python
 git pull origin python
+git branch --show-current
+git log -5 --oneline
+git status
+```
+
+Результат:
+
+```text
+399d797 Merge pull request #47
+b40f79f Docs: record final Lab 7 bonus CI results
+442fcc6 Lab 7 Bonus: implement extended Protocol, context manager and memory benchmark
+8747700 Lab 7 Level 3: update version to 7.0.0 and enhance cross-platform CI
+eb0d060 Lab 7 Level 2: refactor CSV processing to object model and verify compatibility
+```
+
+Поточна гілка:
+
+```text
+python
+```
+
+Стан робочого дерева:
+
+```text
+On branch python
+Your branch is up to date with 'origin/python'.
+
+nothing to commit, working tree clean
 ```
 
 Повторно виконано автоматизоване тестування та перевірку якості коду.
+
+```powershell
+ruff check .
+ruff format --check .
+python -m pytest
+```
 
 Фактичний результат:
 
@@ -6425,18 +6749,156 @@ git pull origin python
 192 passed in 2.58s
 All checks passed!
 34 files already formatted
-nothing to commit, working tree clean
 ```
 
 Підтверджено коректність об'єднаної версії Python-проєкту.
 
-Pull Request:
+### Фінальне оновлення документації
 
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47
+Після об'єднання Pull Request оновлено README.md та REPORT.md.
 
-Merge-коміт:
+До документації додано:
 
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/commit/399d797
+- результати Pull Request #47;
+- результати шести успішних перевірок;
+- інформацію про merge;
+- результати повторного локального тестування;
+- інформацію про актуальну гілку `python`.
+
+Коміт:
+
+```text
+8cfbbdb
+Docs: finalize Lab 7 documentation after merge
+```
+
+Коміт успішно відправлено в гілку `python`.
+
+Python CI #23 успішно пройдено на Ubuntu, Windows та macOS.
+
+### Версія та Git-тег
+
+Поточна версія пакета:
+
+```text
+7.0.0
+```
+
+Фінальний Git-тег:
+
+```text
+v7.0.0
+```
+
+Перед створенням тега виконано перевірку поточної гілки та наявних тегів.
+
+```powershell
+git fetch origin --tags
+git branch --show-current
+git rev-parse --short HEAD
+git tag --list v7.0.0
+```
+
+Після успішного фінального CI створено анотований тег:
+
+```powershell
+git tag -a v7.0.0 -m "Lab 7: Object-oriented Python data processing and bonus tasks"
+```
+
+Тег опубліковано на GitHub:
+
+```powershell
+git push origin v7.0.0
+```
+
+Перевірка:
+
+```powershell
+git tag --list
+git show v7.0.0 --no-patch
+git status
+```
+
+Фактичний список тегів:
+
+```text
+v1.0.0
+v2.0.0
+v3.0.0
+v4.0.0
+v5.0.0
+v6.0.0
+v7.0.0
+```
+
+Фінальний тег вказує на коміт:
+
+```text
+8cfbbdb
+```
+
+Дата створення тега:
+
+```text
+06.12.2026
+```
+
+Повідомлення анотованого тега:
+
+```text
+Lab 7: Object-oriented Python data processing and bonus tasks
+```
+
+Наявність тега підтверджено на GitHub.
+
+Для тега GitHub автоматично сформував:
+
+```text
+Source code (zip)
+Source code (tar.gz)
+```
+
+Окремий GitHub Release не створювався.
+
+Усі попередні Git-теги збережено.
+
+Посилання на фінальний тег:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/tree/v7.0.0
+
+Посилання на коміт:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/commit/8cfbbdb
+
+### Закриття GitHub Issues
+
+Після завершення всіх програмних етапів, об'єднання Pull Request #47, успішного фінального CI та створення Git-тега виконано закриття GitHub Issues.
+
+Оскільки цільова гілка `python` не є основною гілкою `main`, автоматичне закриття Issues через ключові слова Pull Request не застосовувалося.
+
+Усі сім Issues #40–#46 закрито вручну зі статусом Done.
+
+Фактичний результат:
+
+```text
+Open: 0
+Active: 0
+Closed: 38
+```
+
+| Issue | Статус |
+|---|---|
+| #40 | Done |
+| #41 | Done |
+| #42 | Done |
+| #43 | Done |
+| #44 | Done |
+| #45 | Done |
+| #46 | Done |
+
+Відкритих завдань у репозиторії не залишилося.
+
+Остаточне документування факту створення тега та закриття Issues виконано окремо, без перенесення тега `v7.0.0` і без змін програмного коду.
 
 ---
 
@@ -6531,6 +6993,53 @@ SHA-256 match: True
 
 Зміни програмного коду для виправлення помилок PowerShell не знадобилися.
 
+### Зайві пробіли у Markdown
+
+Під час виконання:
+
+```powershell
+git diff --cached --check
+```
+
+виявлено:
+
+```text
+README.md:602: trailing whitespace.
+README.md:603: trailing whitespace.
+```
+
+Виправлено кінцеві пробіли у відповідних рядках документації.
+
+Повторна перевірка виконана успішно.
+
+### Нормалізація перенесень рядків
+
+Під час додавання файлів Git повідомляв:
+
+```text
+CRLF will be replaced by LF the next time Git touches it
+```
+
+Повідомлення стосується нормалізації перенесень рядків у межах кросплатформного проєкту та не є помилкою виконання Python-застосунку.
+
+### Ігнорування згенерованих даних
+
+Після запуску benchmark у списку невідстежуваних файлів з'явився:
+
+```text
+reports/lab7-large-input.csv
+```
+
+Файл містить згенеровані експериментальні дані та не є частиною вихідного коду.
+
+До `.gitignore` додано:
+
+```gitignore
+/reports/lab7-large-input.csv
+```
+
+Після цього згенерований великий CSV не відображався у списку змін Git.
+
 ---
 
 ## 18. Академічна доброчесність
@@ -6541,7 +7050,7 @@ SHA-256 match: True
 
 - аналізу методичних вимог;
 - планування трьох рівнів складності;
-- створення GitHub Issues;
+- підготовки GitHub Issues;
 - підготовки об'єктної моделі;
 - пояснення конструкторів;
 - пояснення інкапсуляції;
@@ -6562,7 +7071,9 @@ SHA-256 match: True
 - реалізації контекстного менеджера;
 - підготовки benchmark;
 - аналізу фактичних вимірювань;
-- оформлення README.md та REPORT.md.
+- оформлення README.md та REPORT.md;
+- підготовки опису фінального Pull Request;
+- підготовки команд версіонування.
 
 ### Ролі ШІ
 
@@ -6591,6 +7102,8 @@ SHA-256 match: True
 - Як перевірити звільнення файлових ресурсів?
 - Як порівняти використання пам'яті словників та об'єктів?
 - Як оформити README.md та REPORT.md?
+- Як створити Pull Request до гілки python?
+- Як створити анотований Git-тег?
 
 ### Прийняті рекомендації
 
@@ -6612,6 +7125,8 @@ SHA-256 match: True
 - Винести порівняння моделей в окремий benchmark.
 - Розділити експеримент на завантаження та повний аналіз.
 - Виконувати роботу в гілці lab7.
+- Об'єднати результати з гілкою python.
+- Створити Git-тег після успішних перевірок.
 
 ### Відхилені та скориговані рішення
 
@@ -6622,6 +7137,7 @@ SHA-256 match: True
 - Мінімальний ReadingProtocol не замінено повністю розширеним протоколом, щоб зберегти сумісність із незалежними класами.
 - Benchmark винесено в окремий модуль, щоб не порушити функціональність попередньої лабораторної роботи.
 - Рецензування чужого Pull Request не виконувалося.
+- Окремий GitHub Release не створювався. Для фіксації версії використано анотований Git-тег.
 
 ### Власний внесок
 
@@ -6644,7 +7160,12 @@ SHA-256 match: True
 - перевірку GitHub Actions;
 - запуск benchmark;
 - фіксацію фактичних результатів;
-- оформлення документації.
+- оформлення документації;
+- створення Pull Request #47;
+- об'єднання Pull Request;
+- синхронізацію локальної гілки python;
+- створення Git-тега v7.0.0;
+- закриття семи GitHub Issues.
 
 Усі основні програмні рішення перевірялися через:
 
@@ -6839,7 +7360,7 @@ sorted(readings, key=Reading.sort_key)
 
 При потоковому аналізі відносно об'єктного in-memory — на 97.66%.
 
-Усі предметні результати збігаються.
+Усі предметні результати збігаються в межах заданої числової точності.
 
 ### 21. Для чого використовуються wheel, Ruff та GitHub Actions?
 
@@ -6848,6 +7369,18 @@ Wheel забезпечує можливість незалежного вста�
 Ruff перевіряє якість та форматування коду.
 
 GitHub Actions забезпечує автоматизоване тестування, перевірку CLI та збірку пакета на різних операційних системах.
+
+### 22. Для чого використовується Git-тег?
+
+Git-тег дозволяє зафіксувати конкретний стан репозиторію, який відповідає визначеній версії програмного продукту.
+
+У лабораторній роботі створено анотований тег:
+
+```text
+v7.0.0
+```
+
+Тег вказує на коміт `8cfbbdb`, який успішно пройшов фінальний Python CI #23.
 
 ---
 
@@ -6897,12 +7430,12 @@ GitHub Actions забезпечує автоматизоване тестува�
 - підтверджено збіг SHA-256 контрольних звітів;
 - підтверджено незмінність вхідного CSV;
 - оновлено версію пакета до 7.0.0;
-- успішно виконано пакетування wheel на рівні 3;
+- успішно виконано пакетування wheel;
 - перевірено встановлення wheel у чистому середовищі;
 - підтверджено незалежний запуск CLI;
 - оновлено GitHub Actions;
 - підтверджено CI на Ubuntu, Windows та macOS;
-- опубліковано три wheel-артефакти на рівні 3;
+- опубліковано три wheel-артефакти;
 - реалізовано розширений DetailedReadingProtocol ⭐;
 - використано runtime_checkable ⭐;
 - реалізовано власний контекстний менеджер CsvSource ⭐;
@@ -6918,10 +7451,21 @@ GitHub Actions забезпечує автоматизоване тестува�
 - додано 23 тести додаткових завдань;
 - успішно пройдено 192 автоматизовані тести;
 - Ruff check та Ruff format проходять успішно;
+- повторно зібрано остаточний wheel версії 7.0.0;
+- підтверджено доступність усіх додаткових модулів після встановлення wheel;
+- оновлено .gitignore;
 - підготовлено README.md та REPORT.md;
 - збережено фізичне розділення Java та Python проєктів;
-- реалізовано програмну частину всіх трьох рівнів складності;
-- виконано три додаткові завдання.
+- виконано всі три рівні складності;
+- виконано три додаткові програмні завдання;
+- створено фінальний Pull Request #47;
+- успішно пройдено всі шість перевірок Pull Request;
+- Pull Request #47 об'єднано з гілкою python;
+- виконано повторне тестування після merge;
+- фінальний Python CI #23 успішно пройдено;
+- створено та опубліковано Git-тег v7.0.0;
+- збережено попередні Git-теги;
+- закрито всі сім GitHub Issues #40–#46.
 
 ### Контрольні результати застосунку
 
@@ -6943,7 +7487,7 @@ Input CSV unchanged: True
 ### Результати тестування
 
 ```text
-192 passed in 2.50s
+192 passed in 2.58s
 All checks passed!
 34 files already formatted
 ```
@@ -6962,60 +7506,17 @@ Streaming memory reduction: 97.66%
 
 Exit code: 0
 ```
-## Остаточна перевірка пакета після додаткових завдань
 
-Після реалізації всіх трьох додаткових завдань повторно виконано збірку пакета версії `7.0.0`.
-
-Створено:
+### Результати остаточного пакетування
 
 ```text
 kzp_utility_report-7.0.0-py3-none-any.whl
 kzp_utility_report-7.0.0.tar.gz
-```
 
-Остаточний wheel містить усі програмні модулі, зокрема:
-
-```text
-models.py
-resources.py
-model_benchmark.py
-```
-
-Пакет успішно встановлено в окремому чистому віртуальному середовищі без dev-залежностей.
-
-Фактичні результати:
-
-```text
 Successfully installed kzp-utility-report-7.0.0
 No broken requirements found.
 All bonus modules imported successfully
 ```
-
-| Перевірка | Результат |
-|---|---|
-| Версія пакета | 7.0.0 |
-| Імпорт додаткових модулів | Success |
-| Успішний запуск CLI | Exit code 0 |
-| Помилковий запуск CLI | Exit code 2 |
-| Створення звіту при помилці | False |
-| Збіг SHA-256 звітів Lab 6 та Lab 7 | True |
-| Незмінність вхідного CSV | True |
-
-Оновлено `.gitignore` для виключення згенерованого великого CSV:
-
-```gitignore
-/reports/lab7-large-input.csv
-```
-
-Фінальні локальні перевірки:
-
-```text
-192 passed in 2.43s
-All checks passed!
-34 files already formatted
-```
-
-Підтверджено коректність остаточної версії пакета, збереження попередньої функціональності та доступність усіх трьох додаткових завдань після незалежного встановлення wheel.
 
 ### Результати GitHub Actions
 
@@ -7024,9 +7525,38 @@ Python CI #16 — Success
 Python CI #17 — Success
 Python CI #18 — Success
 Python CI #19 — Success
-Pull Request #47 — 6 successful checks
+Python CI #23 — Success
+```
+
+### Результати Pull Request
+
+```text
 Pull Request #47 — Merged
+6 successful checks
+6 commits
+23 files changed
+No conflicts with base branch
 Merge commit: 399d797
+```
+
+### Фінальна версія
+
+```text
+Package version: 7.0.0
+Git tag: v7.0.0
+Tagged commit: 8cfbbdb
+Branch: python
+```
+
+### Результати GitHub Issues
+
+```text
+Lab 7 Issues: 7
+Closed Lab 7 Issues: 7
+
+Open: 0
+Active: 0
+Closed: 38
 ```
 
 Об'єктно-орієнтована модель дозволила покращити структуру Python-застосунку, забезпечити контроль стану об'єктів, повторне використання спільної логіки та поліморфне виконання предметних обчислень.
@@ -7035,24 +7565,20 @@ Merge commit: 399d797
 
 Проведений експеримент підтвердив зменшення пікового використання пам'яті при переході до об'єктної моделі та значну ефективність потокової обробки.
 
-Програмну частину лабораторної роботи завершено. Успішно виконано фінальну перевірку wheel, кросплатформний CI після додаткових завдань та об'єднання Pull Request #47 з гілкою `python`.
+Програмну частину лабораторної роботи завершено. Успішно виконано фінальну перевірку wheel, кросплатформний CI після додаткових завдань, об'єднання Pull Request #47 з гілкою `python` та фінальний CI #23.
 
-Для остаточного завершення роботи залишилося створити Git-тег `v7.0.0` та перевірити закриття GitHub Issues #40–#46.
+Створено й опубліковано анотований Git-тег `v7.0.0`.
 
-Фінальний Pull Request #47:
+Усі сім GitHub Issues #40–#46 закрито зі статусом Done.
 
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47
+Актуальний Python-проєкт розміщено в гілці `python`.
 
-Перевірки фінального Pull Request:
+Лабораторну роботу №7 завершено.
 
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47/checks
+Реалізовано всі три рівні складності та три додаткові програмні завдання із зірочкою.
 
-Merge-коміт:
+Фінальна версія:
 
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/commit/399d797
-
-GitHub Actions:
-
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
-
-Запланований Git-тег релізу: `v7.0.0`.
+```text
+v7.0.0
+```
