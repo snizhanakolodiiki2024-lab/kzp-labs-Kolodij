@@ -1542,7 +1542,29 @@ eb0d060 — Level 2
 8747700 — Level 3
 ```
 
-Фінальний CI після додаткових завдань буде виконано після коміту відповідних змін.
+### Результати CI після додаткових завдань
+
+Python CI #19 — Success.
+
+| Операційна система | Результат |
+|---|---|
+| Ubuntu | Success |
+| Windows | Success |
+| macOS | Success |
+
+```text
+Commit: 442fcc6
+Status: Success
+Jobs completed: 3
+Artifacts: 3
+Duration: 47 s
+```
+
+Усі перевірки після реалізації додаткових завдань успішно пройдено на трьох операційних системах.
+
+GitHub Actions:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
 
 ## GitHub Issues
 

@@ -6277,7 +6277,29 @@ macos-latest
 
 На рівні 3 опубліковано три wheel-артефакти версії `7.0.0`.
 
-Фінальний CI після реалізації додаткових завдань буде виконано після коміту відповідних змін.
+### Результати CI після додаткових завдань
+
+Python CI #19 — Success.
+
+| Операційна система | Результат |
+|---|---|
+| Ubuntu | Success |
+| Windows | Success |
+| macOS | Success |
+
+```text
+Commit: 442fcc6
+Status: Success
+Jobs completed: 3
+Artifacts: 3
+Duration: 47 s
+```
+
+Усі перевірки після реалізації додаткових завдань успішно пройдено на трьох операційних системах.
+
+GitHub Actions:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
 
 GitHub Actions:
 
