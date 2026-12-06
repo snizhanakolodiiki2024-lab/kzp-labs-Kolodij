@@ -6301,10 +6301,6 @@ GitHub Actions:
 
 https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
 
-GitHub Actions:
-
-https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
-
 ---
 
 ## 16. GitHub Issues і Pull Request
@@ -6319,7 +6315,7 @@ https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
 | [#43](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/43) | Тестування, сумісність, Ruff та пакетування wheel | 169 тестів, SHA-256, wheel |
 | [#44](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/44) | Кросплатформний CI та версіонування | CI #18, версія 7.0.0 |
 | [#45](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/45) | Protocol, контекстний менеджер та benchmark | Три додаткові завдання, 23 нові тести |
-| [#46](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/46) | Документація та фінальний Pull Request | Підготовка фінального об'єднання |
+| [#46](https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/issues/46) | Документація та фінальний Pull Request | Оновлено документацію, Pull Request #47 — Merged |
 
 ### Робоча гілка
 
@@ -6333,8 +6329,7 @@ lab7
 python
 ```
 
-Для фінального Pull Request передбачено:
-
+Фінальний Pull Request #47 виконано між гілками:
 ```text
 lab7 -> python
 ```
@@ -6345,7 +6340,7 @@ Java-проєкт залишається в окремій гілці `java`.
 
 ### Фінальний Pull Request
 
-У фінальному Pull Request передбачено зазначити:
+У фінальному Pull Request #47 зазначено:
 
 - реалізацію трьох рівнів складності;
 - об'єктну модель;
@@ -6374,7 +6369,7 @@ Java-проєкт залишається в окремій гілці `java`.
 7.0.0
 ```
 
-Фінальний Git-тег:
+Запланований фінальний Git-тег:
 
 ```text
 v7.0.0
@@ -6391,7 +6386,57 @@ git push origin v7.0.0
 
 Попередні Git-теги збережено.
 
-Створення фінального Pull Request, merge, остаточного Git-тега та завершення Issues буде зафіксовано після виконання відповідних етапів.
+### Результати фінального Pull Request
+
+Pull Request #47 успішно створено та об'єднано з гілкою `python`.
+
+| Показник | Результат |
+|---|---|
+| Pull Request | #47 |
+| Base branch | python |
+| Compare branch | lab7 |
+| Статус | Merged |
+| Кількість комітів | 6 |
+| Змінені файли | 23 |
+| Успішні перевірки | 6 із 6 |
+| Конфлікти | Відсутні |
+| Merge-коміт | 399d797 |
+
+Перевірки Pull Request:
+
+| ОС | Push | Pull Request |
+|---|---|---|
+| Ubuntu | Success | Success |
+| Windows | Success | Success |
+| macOS | Success | Success |
+
+Після merge виконано синхронізацію локальної гілки `python`:
+
+```powershell
+git switch python
+git pull origin python
+```
+
+Повторно виконано автоматизоване тестування та перевірку якості коду.
+
+Фактичний результат:
+
+```text
+192 passed in 2.58s
+All checks passed!
+34 files already formatted
+nothing to commit, working tree clean
+```
+
+Підтверджено коректність об'єднаної версії Python-проєкту.
+
+Pull Request:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47
+
+Merge-коміт:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/commit/399d797
 
 ---
 
@@ -6978,6 +7023,10 @@ All checks passed!
 Python CI #16 — Success
 Python CI #17 — Success
 Python CI #18 — Success
+Python CI #19 — Success
+Pull Request #47 — 6 successful checks
+Pull Request #47 — Merged
+Merge commit: 399d797
 ```
 
 Об'єктно-орієнтована модель дозволила покращити структуру Python-застосунку, забезпечити контроль стану об'єктів, повторне використання спільної логіки та поліморфне виконання предметних обчислень.
@@ -6986,7 +7035,24 @@ Python CI #18 — Success
 
 Проведений експеримент підтвердив зменшення пікового використання пам'яті при переході до об'єктної моделі та значну ефективність потокової обробки.
 
-Програмну частину лабораторної роботи завершено. Остаточний цикл GitHub передбачає фінальну перевірку wheel, CI після додаткових завдань, Pull Request, merge, закриття Issues та створення Git-тега `v7.0.0`.
+Програмну частину лабораторної роботи завершено. Успішно виконано фінальну перевірку wheel, кросплатформний CI після додаткових завдань та об'єднання Pull Request #47 з гілкою `python`.
 
+Для остаточного завершення роботи залишилося створити Git-тег `v7.0.0` та перевірити закриття GitHub Issues #40–#46.
 
-Посилання на фінальний Pull Request, остаточний CI та Git-тег v7.0.0 буде додано після завершення відповідних етапів.
+Фінальний Pull Request #47:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47
+
+Перевірки фінального Pull Request:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/pull/47/checks
+
+Merge-коміт:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/commit/399d797
+
+GitHub Actions:
+
+https://github.com/snizhanakolodiiki2024-lab/kzp-labs-Kolodij/actions
+
+Запланований Git-тег релізу: `v7.0.0`.
